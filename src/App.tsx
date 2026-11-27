@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { DateStep } from './components/DateStep'
 import { NameStep } from './components/NameStep'
+import { NovemberCalendarSearch } from './components/NovemberCalendarSearch'
 import type { AppStage } from './types/birthday'
 import { soundEngine } from './utils/soundEngine'
 
@@ -103,6 +104,13 @@ export function App() {
     }, 'forward')
   }
 
+  const handleSearchComplete = useCallback(() => {
+    soundEngine.playPopChime()
+    navigateWithViewTransition(() => {
+      setStage('celebration')
+    }, 'forward')
+  }, [])
+
   return (
     <div className="storybook-shell">
       <div className="aurora-layer" aria-hidden="true">
@@ -174,8 +182,19 @@ export function App() {
         ) : null}
 
         {stage === 'searching' ? (
+          <NovemberCalendarSearch
+            name={birthdayName}
+            targetDay={birthdayDay}
+            onSearchComplete={handleSearchComplete}
+          />
+        ) : null}
+
+        {stage === 'celebration' ? (
           <section className="glass-card stage-enter" style={{ padding: '2rem', textAlign: 'center' }}>
-            <h1>Searching November {birthdayDay} for {birthdayName}...</h1>
+            <h1>Happy Birthday {birthdayName}!</h1>
+            <p style={{ marginTop: '0.75rem', color: 'var(--text-secondary)' }}>
+              November {birthdayDay} Celebration Loading in Phase 5...
+            </p>
           </section>
         ) : null}
       </main>

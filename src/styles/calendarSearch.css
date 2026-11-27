@@ -1,0 +1,295 @@
+.search-stage {
+  width: 100%;
+  max-inline-size: 980px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.search-banner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.search-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(252, 211, 77, 0.35);
+  color: var(--accent-gold);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.search-status-pill--locked {
+  background: linear-gradient(135deg, rgba(255, 133, 179, 0.28), rgba(252, 211, 77, 0.28));
+  border-color: rgba(252, 211, 77, 0.78);
+  color: #fffbf7;
+  box-shadow: 0 0 24px rgba(255, 133, 179, 0.45);
+}
+
+.search-title {
+  font-size: clamp(1.55rem, 4.5vw, 2.35rem);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.search-title:focus {
+  outline: none;
+}
+
+.search-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+}
+
+/* Flanking layout on desktop, side-by-side above calendar on mobile */
+.search-theater {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(140px, 195px) minmax(0, 490px) minmax(140px, 195px);
+  grid-template-areas: 'panda calendar penguin';
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 2.5vw, 1.75rem);
+}
+
+.theater-panda {
+  grid-area: panda;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theater-penguin {
+  grid-area: penguin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theater-char-box {
+  width: clamp(118px, 17vw, 176px);
+}
+
+.speech-chip {
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35);
+}
+
+.speech-chip--locked {
+  background: linear-gradient(135deg, rgba(255, 133, 179, 0.32), rgba(252, 211, 77, 0.25));
+  border-color: rgba(252, 211, 77, 0.65);
+  color: #fffbf7;
+}
+
+.calendar-card {
+  grid-area: calendar;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.calendar-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 0.2rem;
+}
+
+.calendar-month-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 3.2vw, 1.65rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #fffbf7 0%, #ffd1e4 55%, #fcd34d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.calendar-hint-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  background: rgba(147, 197, 253, 0.16);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  color: #dbeafe;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.3rem, 1.2vw, 0.5rem);
+  text-align: center;
+}
+
+.calendar-weekday {
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 2vw, 0.82rem);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-block: 0.15rem;
+}
+
+.calendar-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.32rem, 1.2vw, 0.52rem);
+}
+
+.nov-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: clamp(10px, 2.2vw, 14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 23, 42, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(0.92rem, 2.6vw, 1.15rem);
+  font-weight: 600;
+  color: var(--text-secondary);
+  user-select: none;
+  transition:
+    transform 0.14s ease-out,
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    color 0.14s ease;
+}
+
+.nov-cell--trail {
+  background: rgba(255, 133, 179, 0.12);
+  border-color: rgba(255, 133, 179, 0.28);
+  color: #ffe4ef;
+}
+
+.nov-cell--active {
+  z-index: 3;
+  background: linear-gradient(135deg, rgba(255, 133, 179, 0.88), rgba(252, 211, 77, 0.92));
+  border-color: #fffbf7;
+  color: #170d26;
+  font-weight: 700;
+  box-shadow:
+    0 0 18px rgba(255, 133, 179, 0.72),
+    0 0 32px rgba(252, 211, 77, 0.45);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nov-cell--active {
+    transform: scale(1.1);
+  }
+}
+
+.nov-cell--locked {
+  z-index: 5;
+  background: linear-gradient(135deg, #ff85b3 0%, #f472b6 38%, #fcd34d 100%);
+  border: 2px solid #fffbf7;
+  color: #170d26;
+  font-weight: 800;
+  box-shadow:
+    0 0 26px rgba(255, 133, 179, 0.9),
+    0 0 44px rgba(252, 211, 77, 0.72);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nov-cell--locked {
+    transform: scale(1.16);
+    transition: transform 0.45s var(--ease-spring), box-shadow 0.35s ease;
+  }
+
+  .nov-cell--locked::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: inherit;
+    border: 2.5px solid rgba(252, 211, 77, 0.9);
+    animation: lock-ring-pulse 1.05s ease-out infinite;
+    pointer-events: none;
+  }
+}
+
+.nov-cell-sparkle {
+  position: absolute;
+  inset-block-start: -7px;
+  inset-inline-end: -6px;
+  font-size: 0.88rem;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+}
+
+.search-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.search-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff85b3 0%, #fcd34d 60%, #93c5fd 100%);
+  transition: width 0.22s ease-out;
+}
+
+@keyframes lock-ring-pulse {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+
+/* Mobile Layout: Panda + Penguin side-by-side cleanly above calendar grid */
+@media (max-width: 759px) {
+  .search-theater {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'panda penguin'
+      'calendar calendar';
+    gap: 0.75rem 0.5rem;
+    max-inline-size: 460px;
+  }
+
+  .theater-char-box {
+    width: clamp(90px, 26vw, 128px);
+  }
+
+  .calendar-card {
+    padding: 0.9rem 0.75rem;
+  }
+}
