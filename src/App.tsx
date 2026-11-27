@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
-import { PandaSvg } from './components/PandaSvg'
-import { PenguinSvg } from './components/PenguinSvg'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { DateStep } from './components/DateStep'
+import { NameStep } from './components/NameStep'
 import type { AppStage } from './types/birthday'
 import { soundEngine } from './utils/soundEngine'
 
@@ -19,12 +20,60 @@ const STARS = [
   { left: '89%', top: '86%', size: 4, dur: '4.9s', delay: '1.9s' },
 ]
 
+function navigateWithViewTransition(update: () => void, direction: 'forward' | 'backward'): void {
+  const doc = document as Document & {
+    startViewTransition?: (opts: { update: () => void; types?: string[] }) => unknown
+  }
+  if (typeof doc.startViewTransition === 'function') {
+    doc.startViewTransition({
+      update: () => {
+        flushSync(update)
+      },
+      types: [direction],
+    })
+    return
+  }
+  update()
+}
+
 export function App() {
-  const [stage] = useState<AppStage>('name')
+  const [stage, setStage] = useState<AppStage>('name')
+  const [birthdayName, setBirthdayName] = useState('')
+  const [birthdayDay, setBirthdayDay] = useState<number>(27)
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted())
+  const [liveAnnouncement, setLiveAnnouncement] = useState('')
+  const announceTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     return soundEngine.subscribe(setMuted)
+  }, [])
+
+  useEffect(() => {
+    const titles: Record<AppStage, string> = {
+      name: 'Who Are We Celebrating? | Panda & Penguin Birthday',
+      date: 'Pick November Date | Panda & Penguin Birthday',
+      searching: 'Finding Magic Day | Panda & Penguin Birthday',
+      celebration: `Happy Birthday ${birthdayName || 'Friend'}! | Panda & Penguin`,
+    }
+    document.title = titles[stage]
+  }, [stage, birthdayName])
+
+  useEffect(() => {
+    return () => {
+      if (announceTimerRef.current !== null) {
+        window.clearTimeout(announceTimerRef.current)
+      }
+    }
+  }, [])
+
+  const announce = useCallback((msg: string) => {
+    if (announceTimerRef.current !== null) {
+      window.clearTimeout(announceTimerRef.current)
+    }
+    setLiveAnnouncement('')
+    announceTimerRef.current = window.setTimeout(() => {
+      setLiveAnnouncement(msg)
+    }, 350)
   }, [])
 
   const handleToggleSound = () => {
@@ -32,6 +81,26 @@ export function App() {
     if (!nextMuted) {
       soundEngine.playUiTap()
     }
+  }
+
+  const handleSubmitName = (name: string) => {
+    setBirthdayName(name)
+    navigateWithViewTransition(() => {
+      setStage('date')
+    }, 'forward')
+  }
+
+  const handleBackToName = () => {
+    navigateWithViewTransition(() => {
+      setStage('name')
+    }, 'backward')
+  }
+
+  const handleSubmitDay = (day: number) => {
+    setBirthdayDay(day)
+    navigateWithViewTransition(() => {
+      setStage('searching')
+    }, 'forward')
   }
 
   return (
@@ -60,6 +129,11 @@ export function App() {
         </div>
       </div>
 
+      {/* Centralized polite live region for validation & stage announcements */}
+      <div className="visually-hidden" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
+
       <header className="topbar">
         <div className="brand-pill">
           <span aria-hidden="true">🐼</span>
@@ -81,23 +155,29 @@ export function App() {
       </header>
 
       <main className="stage-main">
-        <section
-          className="glass-card stage-enter"
-          style={{ maxInlineSize: '560px', padding: '2rem', textAlign: 'center' }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', marginBottom: '1rem' }}>
-            <div style={{ width: '112px' }}>
-              <PandaSvg mood="idle" label="Cute party panda" />
-            </div>
-            <div style={{ width: '112px' }}>
-              <PenguinSvg mood="idle" label="Cute party penguin" />
-            </div>
-          </div>
-          <h1>Cozy Birthday Magic</h1>
-          <p style={{ marginTop: '0.75rem', color: 'var(--text-secondary)' }}>
-            Stage: {stage}
-          </p>
-        </section>
+        {stage === 'name' ? (
+          <NameStep
+            initialName={birthdayName}
+            onSubmitName={handleSubmitName}
+            onAnnounceError={announce}
+          />
+        ) : null}
+
+        {stage === 'date' ? (
+          <DateStep
+            name={birthdayName}
+            initialDay={birthdayDay}
+            onBack={handleBackToName}
+            onSubmitDay={handleSubmitDay}
+            onAnnounceError={announce}
+          />
+        ) : null}
+
+        {stage === 'searching' ? (
+          <section className="glass-card stage-enter" style={{ padding: '2rem', textAlign: 'center' }}>
+            <h1>Searching November {birthdayDay} for {birthdayName}...</h1>
+          </section>
+        ) : null}
       </main>
 
       <footer className="stage-footer">
