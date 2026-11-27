@@ -3,33 +3,33 @@
   width: 100%;
   max-inline-size: 540px;
   margin-inline: auto;
-  padding-block-start: 4.5rem;
+  padding-block-start: 5.55rem;
 }
 
 .peek-duo {
   position: absolute;
-  inset-block-start: 0.15rem;
+  inset-block-start: 0.1rem;
   inset-inline: 0;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: clamp(0.75rem, 5vw, 2.5rem);
+  gap: clamp(0.85rem, 5vw, 2.6rem);
   pointer-events: none;
   z-index: 2;
 }
 
 .peek-character {
-  width: clamp(92px, 24vw, 126px);
+  width: clamp(106px, 26vw, 138px);
   transition: transform 0.35s var(--ease-spring);
 }
 
 .step-card {
   position: relative;
   z-index: 3;
-  padding: clamp(1.5rem, 4vw, 2.25rem);
+  padding: clamp(1.25rem, 3.2vw, 1.85rem);
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 
 .step-progress {
@@ -251,7 +251,7 @@
 }
 
 .day-chip {
-  min-block-size: 42px;
+  min-block-size: 38px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.05);
@@ -265,6 +265,12 @@
     border-color 0.18s ease,
     color 0.18s ease,
     transform 0.22s var(--ease-spring);
+}
+
+@media (pointer: coarse) {
+  .day-chip {
+    min-block-size: 44px;
+  }
 }
 
 .day-chip:hover {
@@ -310,7 +316,7 @@
 
 @media (max-width: 440px) {
   .step-wrapper {
-    padding-block-start: 3.95rem;
+    padding-block-start: 4.75rem;
   }
 
   .november-picker-bar {

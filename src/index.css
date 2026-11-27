@@ -74,12 +74,7 @@ body {
   line-height: 1.55;
   color: var(--text-primary);
   background-color: var(--bg-midnight);
-  background-image:
-    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(244, 114, 182, 0.22), transparent 65%),
-    radial-gradient(ellipse 75% 55% at 85% 18%, rgba(147, 197, 253, 0.18), transparent 60%),
-    radial-gradient(ellipse 90% 60% at 50% 96%, rgba(251, 191, 36, 0.2), transparent 65%),
-    linear-gradient(165deg, #0f172a 0%, #17163b 48%, #26183b 82%, #1d1532 100%);
-  background-attachment: fixed;
+  background-image: linear-gradient(165deg, #0f172a 0%, #17163b 48%, #26183b 82%, #1d1532 100%);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -144,6 +139,12 @@ input {
   pointer-events: none;
   z-index: -1;
   overflow: clip;
+  background-color: var(--bg-midnight);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 10%, rgba(244, 114, 182, 0.22), transparent 65%),
+    radial-gradient(ellipse 75% 55% at 85% 18%, rgba(147, 197, 253, 0.18), transparent 60%),
+    radial-gradient(ellipse 90% 60% at 50% 96%, rgba(251, 191, 36, 0.2), transparent 65%),
+    linear-gradient(165deg, #0f172a 0%, #17163b 48%, #26183b 82%, #1d1532 100%);
 }
 
 .aurora-orb {
@@ -298,14 +299,14 @@ input {
   width: 100%;
   background: linear-gradient(
     155deg,
-    rgba(30, 27, 75, 0.78) 0%,
-    rgba(15, 23, 42, 0.86) 100%
+    rgba(26, 23, 66, 0.9) 0%,
+    rgba(13, 19, 38, 0.94) 100%
   );
   border: 1px solid var(--glass-border);
   border-radius: 28px;
   box-shadow: var(--shadow-storybook);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .glass-card::before {
