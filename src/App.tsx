@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { PandaSvg } from './components/PandaSvg'
+import { PenguinSvg } from './components/PenguinSvg'
 import type { AppStage } from './types/birthday'
+import { soundEngine } from './utils/soundEngine'
 
 const STARS = [
   { left: '7%', top: '12%', size: 3, dur: '3.6s', delay: '0.2s' },
@@ -18,6 +21,18 @@ const STARS = [
 
 export function App() {
   const [stage] = useState<AppStage>('name')
+  const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted())
+
+  useEffect(() => {
+    return soundEngine.subscribe(setMuted)
+  }, [])
+
+  const handleToggleSound = () => {
+    const nextMuted = soundEngine.toggleMute()
+    if (!nextMuted) {
+      soundEngine.playUiTap()
+    }
+  }
 
   return (
     <div className="storybook-shell">
@@ -51,13 +66,36 @@ export function App() {
           <span>Panda &amp; Penguin Storybook</span>
           <span aria-hidden="true">🐧</span>
         </div>
+
+        <button
+          type="button"
+          className="btn-secondary"
+          aria-pressed={!muted}
+          onClick={handleToggleSound}
+        >
+          <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
+          <span>
+            Sound <span aria-hidden="true">{muted ? 'Off' : 'On'}</span>
+          </span>
+        </button>
       </header>
 
       <main className="stage-main">
-        <section className="glass-card stage-enter" style={{ maxInlineSize: '560px', padding: '2rem', textAlign: 'center' }}>
+        <section
+          className="glass-card stage-enter"
+          style={{ maxInlineSize: '560px', padding: '2rem', textAlign: 'center' }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', marginBottom: '1rem' }}>
+            <div style={{ width: '112px' }}>
+              <PandaSvg mood="idle" label="Cute party panda" />
+            </div>
+            <div style={{ width: '112px' }}>
+              <PenguinSvg mood="idle" label="Cute party penguin" />
+            </div>
+          </div>
           <h1>Cozy Birthday Magic</h1>
           <p style={{ marginTop: '0.75rem', color: 'var(--text-secondary)' }}>
-            Current stage: {stage}
+            Stage: {stage}
           </p>
         </section>
       </main>
