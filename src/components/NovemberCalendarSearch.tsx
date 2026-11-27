@@ -80,7 +80,10 @@ export function NovemberCalendarSearch({
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const completeCallbackRef = useRef(onSearchComplete)
-  completeCallbackRef.current = onSearchComplete
+
+  useEffect(() => {
+    completeCallbackRef.current = onSearchComplete
+  }, [onSearchComplete])
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { BirthdayCelebration } from './components/BirthdayCelebration'
 import { DateStep } from './components/DateStep'
 import { NameStep } from './components/NameStep'
 import { NovemberCalendarSearch } from './components/NovemberCalendarSearch'
@@ -21,7 +22,52 @@ const STARS = [
   { left: '89%', top: '86%', size: 4, dur: '4.9s', delay: '1.9s' },
 ]
 
-function navigateWithViewTransition(update: () => void, direction: 'forward' | 'backward'): void {
+interface InitialUrlState {
+  stage: AppStage
+  name: string
+  day: number
+  fromSharedLink: boolean
+}
+
+function parseInitialStateFromUrl(): InitialUrlState {
+  if (typeof window === 'undefined') {
+    return { stage: 'name', name: '', day: 27, fromSharedLink: false }
+  }
+
+  const params = new URLSearchParams(window.location.search)
+  const rawName = (params.get('name') ?? '').trim().slice(0, 40)
+  const rawDay = params.get('day') ?? ''
+  const parsedDay = /^\d{1,2}$/.test(rawDay.trim())
+    ? Number.parseInt(rawDay.trim(), 10)
+    : Number.NaN
+
+  const hasValidDay = Number.isInteger(parsedDay) && parsedDay >= 1 && parsedDay <= 30
+
+  if (rawName && hasValidDay) {
+    return {
+      stage: 'celebration',
+      name: rawName,
+      day: parsedDay,
+      fromSharedLink: true,
+    }
+  }
+
+  if (rawName) {
+    return {
+      stage: 'date',
+      name: rawName,
+      day: 27,
+      fromSharedLink: false,
+    }
+  }
+
+  return { stage: 'name', name: '', day: 27, fromSharedLink: false }
+}
+
+function navigateWithViewTransition(
+  update: () => void,
+  direction: 'forward' | 'backward',
+): void {
   const doc = document as Document & {
     startViewTransition?: (opts: { update: () => void; types?: string[] }) => unknown
   }
@@ -38,9 +84,12 @@ function navigateWithViewTransition(update: () => void, direction: 'forward' | '
 }
 
 export function App() {
-  const [stage, setStage] = useState<AppStage>('name')
-  const [birthdayName, setBirthdayName] = useState('')
-  const [birthdayDay, setBirthdayDay] = useState<number>(27)
+  const [initialState] = useState<InitialUrlState>(parseInitialStateFromUrl)
+  const [stage, setStage] = useState<AppStage>(initialState.stage)
+  const [birthdayName, setBirthdayName] = useState(initialState.name)
+  const [birthdayDay, setBirthdayDay] = useState<number>(initialState.day)
+  const [hasUserGesture, setHasUserGesture] = useState(!initialState.fromSharedLink)
+  const [searchRunId, setSearchRunId] = useState(0)
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted())
   const [liveAnnouncement, setLiveAnnouncement] = useState('')
   const announceTimerRef = useRef<number | null>(null)
@@ -78,13 +127,18 @@ export function App() {
   }, [])
 
   const handleToggleSound = () => {
+    setHasUserGesture(true)
     const nextMuted = soundEngine.toggleMute()
     if (!nextMuted) {
       soundEngine.playUiTap()
+      if (stage === 'celebration') {
+        soundEngine.startBirthdayMelody()
+      }
     }
   }
 
   const handleSubmitName = (name: string) => {
+    setHasUserGesture(true)
     setBirthdayName(name)
     navigateWithViewTransition(() => {
       setStage('date')
@@ -92,13 +146,16 @@ export function App() {
   }
 
   const handleBackToName = () => {
+    setHasUserGesture(true)
     navigateWithViewTransition(() => {
       setStage('name')
     }, 'backward')
   }
 
   const handleSubmitDay = (day: number) => {
+    setHasUserGesture(true)
     setBirthdayDay(day)
+    setSearchRunId((id) => id + 1)
     navigateWithViewTransition(() => {
       setStage('searching')
     }, 'forward')
@@ -110,6 +167,24 @@ export function App() {
       setStage('celebration')
     }, 'forward')
   }, [])
+
+  const handleReplayMagic = () => {
+    setHasUserGesture(true)
+    setSearchRunId((id) => id + 1)
+    navigateWithViewTransition(() => {
+      setStage('searching')
+    }, 'backward')
+  }
+
+  const handleStartOver = () => {
+    setHasUserGesture(true)
+    if (window.location.search) {
+      window.history.replaceState(null, '', window.location.pathname)
+    }
+    navigateWithViewTransition(() => {
+      setStage('name')
+    }, 'backward')
+  }
 
   return (
     <div className="storybook-shell">
@@ -145,7 +220,9 @@ export function App() {
       <header className="topbar">
         <div className="brand-pill">
           <span aria-hidden="true">🐼</span>
-          <span>Panda &amp; Penguin Storybook</span>
+          <span>
+            Panda &amp; Penguin<span className="brand-word-extra"> Storybook</span>
+          </span>
           <span aria-hidden="true">🐧</span>
         </div>
 
@@ -183,6 +260,7 @@ export function App() {
 
         {stage === 'searching' ? (
           <NovemberCalendarSearch
+            key={searchRunId}
             name={birthdayName}
             targetDay={birthdayDay}
             onSearchComplete={handleSearchComplete}
@@ -190,12 +268,13 @@ export function App() {
         ) : null}
 
         {stage === 'celebration' ? (
-          <section className="glass-card stage-enter" style={{ padding: '2rem', textAlign: 'center' }}>
-            <h1>Happy Birthday {birthdayName}!</h1>
-            <p style={{ marginTop: '0.75rem', color: 'var(--text-secondary)' }}>
-              November {birthdayDay} Celebration Loading in Phase 5...
-            </p>
-          </section>
+          <BirthdayCelebration
+            name={birthdayName}
+            day={birthdayDay}
+            autoStartMusic={hasUserGesture}
+            onReplayMagic={handleReplayMagic}
+            onStartOver={handleStartOver}
+          />
         ) : null}
       </main>
 
