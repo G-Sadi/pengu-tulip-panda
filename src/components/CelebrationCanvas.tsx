@@ -175,7 +175,6 @@ export function CelebrationCanvas({ megaBurstKey }: CelebrationCanvasProps) {
     }
 
     const burstTimers: number[] = []
-    triggerMegaRef.current = triggerMegaCelebration
 
     // Static calm celebratory frame for reduced-motion preference
     if (prefersReducedMotion()) {
@@ -201,6 +200,7 @@ export function CelebrationCanvas({ megaBurstKey }: CelebrationCanvasProps) {
       }
     }
 
+    triggerMegaRef.current = triggerMegaCelebration
     triggerInitialCelebration()
 
     let rafId = 0

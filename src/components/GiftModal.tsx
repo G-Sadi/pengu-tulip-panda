@@ -39,6 +39,7 @@ function supportsTopLayerExit(): boolean {
 
 export function GiftModal({ open, name, day, onClose }: GiftModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeBtnRef = useRef<HTMLButtonElement>(null)
   const uid = useId()
   const titleId = `gift-letter-title-${uid}`
 
@@ -66,10 +67,13 @@ export function GiftModal({ open, name, day, onClose }: GiftModalProps) {
     const dialog = dialogRef.current
     if (!dialog) return
 
-    if (open && !dialog.open) {
+    if (open) {
       dialog.removeAttribute('data-closing')
-      dialog.showModal()
-    } else if (!open && dialog.open) {
+      if (!dialog.open) {
+        dialog.showModal()
+        closeBtnRef.current?.focus({ preventScroll: true })
+      }
+    } else if (dialog.open) {
       void closeWithAnimation()
     }
   }, [open, closeWithAnimation])
@@ -146,6 +150,7 @@ export function GiftModal({ open, name, day, onClose }: GiftModalProps) {
           </span>
 
           <button
+            ref={closeBtnRef}
             type="button"
             className="gift-close-btn"
             aria-label="Close birthday wish card"

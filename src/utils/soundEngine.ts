@@ -112,6 +112,10 @@ class SoundEngine {
     }
   }
 
+  public isMelodyActive(): boolean {
+    return this.melodyActive
+  }
+
   private playTone(
     freq: number,
     duration: number,
@@ -130,6 +134,7 @@ class SoundEngine {
     const now = ctx.currentTime + (options?.delay ?? 0)
     const peakGain = options?.gain ?? 0.14
     const attack = options?.attack ?? 0.012
+    const endAt = Math.max(now + attack + 0.02, now + duration)
 
     const osc = ctx.createOscillator()
     const env = ctx.createGain()
@@ -138,25 +143,26 @@ class SoundEngine {
 
     env.gain.setValueAtTime(0.0001, now)
     env.gain.exponentialRampToValueAtTime(peakGain, now + attack)
-    env.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+    env.gain.exponentialRampToValueAtTime(0.0001, endAt)
 
     osc.connect(env)
     env.connect(this.masterGain)
     osc.start(now)
-    osc.stop(now + duration + 0.03)
+    osc.stop(endAt + 0.03)
 
     if (options?.overtoneGain) {
+      const overtoneEndAt = Math.max(now + attack + 0.015, now + duration * 0.65)
       const overtone = ctx.createOscillator()
       const overtoneEnv = ctx.createGain()
       overtone.type = 'triangle'
       overtone.frequency.setValueAtTime(freq * 2, now)
       overtoneEnv.gain.setValueAtTime(0.0001, now)
       overtoneEnv.gain.exponentialRampToValueAtTime(options.overtoneGain, now + attack)
-      overtoneEnv.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.65)
+      overtoneEnv.gain.exponentialRampToValueAtTime(0.0001, overtoneEndAt)
       overtone.connect(overtoneEnv)
       overtoneEnv.connect(this.masterGain)
       overtone.start(now)
-      overtone.stop(now + duration * 0.7)
+      overtone.stop(overtoneEndAt + 0.03)
     }
   }
 

@@ -29,25 +29,29 @@ export function BirthdayCelebration({
   const [copiedLink, setCopiedLink] = useState(false)
 
   const headingRef = useRef<HTMLHeadingElement>(null)
+  const copyTimerRef = useRef<number | null>(null)
+  const autoStartMusicRef = useRef(autoStartMusic)
   const uid = useId()
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
-  }, [])
-
-  useEffect(() => {
-    if (autoStartMusic) {
+    if (autoStartMusicRef.current) {
       soundEngine.startBirthdayMelody()
     }
     return () => {
       soundEngine.stopBirthdayMelody()
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
+      }
     }
-  }, [autoStartMusic])
+  }, [])
 
   const handleBlowCandles = () => {
     setCandlesBlown(true)
     setMegaBurstKey((prev) => prev + 1)
-    soundEngine.startBirthdayMelody()
+    if (!soundEngine.isMelodyActive()) {
+      soundEngine.startBirthdayMelody()
+    }
   }
 
   const handleRelightCandles = () => {
@@ -57,7 +61,9 @@ export function BirthdayCelebration({
   const handleOpenGift = () => {
     soundEngine.unlock()
     soundEngine.playGiftOpen()
-    soundEngine.startBirthdayMelody()
+    if (!soundEngine.isMelodyActive()) {
+      soundEngine.startBirthdayMelody()
+    }
     setGiftOpened(true)
     setModalOpen(true)
   }
@@ -70,15 +76,22 @@ export function BirthdayCelebration({
     url.searchParams.set('day', String(day))
     const shareUrl = url.toString()
 
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current)
+    }
+
     try {
       await navigator.clipboard.writeText(shareUrl)
       setCopiedLink(true)
-      window.setTimeout(() => setCopiedLink(false), 2400)
     } catch {
       window.history.replaceState(null, '', shareUrl)
       setCopiedLink(true)
-      window.setTimeout(() => setCopiedLink(false), 2400)
     }
+
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedLink(false)
+      copyTimerRef.current = null
+    }, 2400)
   }
 
   const heroWords = ['Happy', 'Birthday', `${name}!`]

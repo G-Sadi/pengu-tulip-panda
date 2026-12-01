@@ -29,6 +29,7 @@ export function DateStep({
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const moodTimerRef = useRef<number | null>(null)
   const uid = useId()
   const inputId = `november-day-${uid}`
   const hintId = `day-hint-${uid}`
@@ -36,6 +37,11 @@ export function DateStep({
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
+    return () => {
+      if (moodTimerRef.current !== null) {
+        window.clearTimeout(moodTimerRef.current)
+      }
+    }
   }, [])
 
   const parseValidDay = (raw: string): number | null => {
@@ -75,14 +81,22 @@ export function DateStep({
     setDayText(String(day))
     setHasInteracted(true)
     setErrorMsg('')
+    inputRef.current?.setCustomValidity('')
     setMood('cheering')
-    window.setTimeout(() => setMood('curious'), 650)
+    if (moodTimerRef.current !== null) {
+      window.clearTimeout(moodTimerRef.current)
+    }
+    moodTimerRef.current = window.setTimeout(() => {
+      setMood('curious')
+      moodTimerRef.current = null
+    }, 650)
   }
 
   const handleBlur = () => {
     if (!hasInteracted) return
     const nextErr = validateDay(dayText)
     setErrorMsg(nextErr)
+    inputRef.current?.setCustomValidity(nextErr)
     if (nextErr && onAnnounceError) {
       onAnnounceError(`November day: ${nextErr}`)
     }

@@ -318,10 +318,9 @@
 
 .gift-dialog::backdrop {
   background-color: rgba(2, 6, 23, 0);
-  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
-  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-property: background-color, display, overlay;
   transition-duration: 0.34s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
@@ -349,7 +348,6 @@
 
   @starting-style {
     background-color: rgba(2, 6, 23, 0);
-    backdrop-filter: blur(0px);
   }
 }
 

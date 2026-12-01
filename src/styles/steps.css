@@ -176,13 +176,13 @@
   box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.16);
 }
 
+.field-input:user-valid {
+  border-color: rgba(110, 231, 183, 0.65);
+}
+
 .field-input:is(:user-invalid, .is-invalid-field) {
   border-color: var(--error-coral);
   background: rgba(136, 19, 55, 0.25);
-}
-
-.field-input:user-valid {
-  border-color: rgba(110, 231, 183, 0.65);
 }
 
 .field-error {

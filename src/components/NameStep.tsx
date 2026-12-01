@@ -58,6 +58,7 @@ export function NameStep({
     if (!hasInteracted && value.length === 0) return
     const nextErr = validateName(value)
     setErrorMsg(nextErr)
+    inputRef.current?.setCustomValidity(nextErr)
     if (nextErr && onAnnounceError) {
       onAnnounceError(`Birthday person's name: ${nextErr}`)
     }

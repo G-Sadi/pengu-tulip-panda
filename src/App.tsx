@@ -127,11 +127,18 @@ export function App() {
   }, [])
 
   const handleToggleSound = () => {
+    const wasBeforeGesture = !hasUserGesture
     setHasUserGesture(true)
+    if (wasBeforeGesture && stage === 'celebration' && !muted && !soundEngine.isMelodyActive()) {
+      soundEngine.unlock()
+      soundEngine.playUiTap()
+      soundEngine.startBirthdayMelody()
+      return
+    }
     const nextMuted = soundEngine.toggleMute()
     if (!nextMuted) {
       soundEngine.playUiTap()
-      if (stage === 'celebration') {
+      if (stage === 'celebration' && !soundEngine.isMelodyActive()) {
         soundEngine.startBirthdayMelody()
       }
     }
